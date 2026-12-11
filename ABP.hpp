@@ -685,6 +685,7 @@ double elastic(double x, double y, double theta, double x0, double y0)
 	void step() {
 		int i;
 		double V;
+		double F;
 		for (i = 0; i < N; ++i) {
 			(*fx)[i] = 0.0;
 			(*fy)[i] = 0.0;
@@ -735,11 +736,17 @@ double elastic(double x, double y, double theta, double x0, double y0)
 		#endif
 		
 		V = std::sqrt((*vx)[N] * (*vx)[N] + (*vy)[N] * (*vy)[N]);
+		F = std::sqrt((*fx)[N] * (*fx)[N] + (*fy)[N] * (*fy)[N]);
 		if (V < 1e-8) V = 1e-8;
 		if (std::sqrt((*fx)[N] * (*fx)[N] + (*fy)[N] * (*fy)[N]) > 1e-8)	{
 			#ifndef STOKES_TRACER
-			(*vx)[N] += dt * ((*fx)[N] - (*vx)[N] / V * delta);
-			(*vy)[N] += dt * ((*fy)[N] - (*vy)[N] / V * delta);
+			if ((F > delta) || (V > delta * dt)) {
+				(*vx)[N] += dt * ((*fx)[N] - (*vx)[N] / V * delta);
+				(*vy)[N] += dt * ((*fy)[N] - (*vy)[N] / V * delta);
+			}
+			else {
+				(*vx)[N] = 0.0; (*vy)[N] = 0.0;
+			}
 			#else
 			(*vx)[N] += dt * ((*fx)[N] - (*vx)[N] * mu);
 			(*vy)[N] += dt * ((*fy)[N] - (*vy)[N] * mu);
